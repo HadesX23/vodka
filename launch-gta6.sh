@@ -3,4 +3,4 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-exec mangohud ./linux/run.sh "$@" --console series-s
+exec mangohud ./linux/run.sh "$@" -- --console series-s
