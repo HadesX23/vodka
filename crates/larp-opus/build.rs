@@ -54,6 +54,13 @@ fn main() {
     }
     let arch = std::env::var("CARGO_CFG_TARGET_ARCH").unwrap_or_default();
     let msvc = std::env::var("CARGO_CFG_TARGET_ENV").as_deref() == Ok("msvc");
+    // cargo-xwin builds for the msvc environment with clang-cl, which enforces
+    // target features on intrinsics where MSVC itself does not.
+    let clang_cl = ["CC_x86_64_pc_windows_msvc", "CC_x86_64-pc-windows-msvc", "CC"]
+        .iter()
+        .filter_map(|key| std::env::var(key).ok())
+        .any(|cc| cc.to_ascii_lowercase().contains("clang"));
+    let msvc_flags = msvc && !clang_cl;
     let x86 = arch == "x86_64";
 
     let mut common: Vec<PathBuf> = Vec::new();
@@ -100,10 +107,10 @@ fn main() {
                 .define("OPUS_X86_MAY_HAVE_AVX2", None);
         }
     };
-    // SSE4.1: MSVC compiles the intrinsics with no flag (they run only where the processor has them, by the run-time
-    // check); other compilers need `-msse4.1`, on those files only.
+    // SSE4.1: MSVC proper compiles the intrinsics with no flag (they run only where the processor has them, by the
+    // run-time check); other compilers, clang-cl included, need `-msse4.1`, on those files only.
     if !sse41.is_empty() {
-        if msvc {
+        if msvc_flags {
             common.extend(sse41);
         } else {
             let mut b = cc::Build::new();
@@ -114,7 +121,7 @@ fn main() {
     if !avx2.is_empty() {
         let mut b = cc::Build::new();
         setup(&mut b);
-        if msvc {
+        if msvc_flags {
             b.flag("/arch:AVX2");
         } else {
             b.flag("-mavx2").flag("-mfma").flag("-mavx");

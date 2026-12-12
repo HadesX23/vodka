@@ -19,6 +19,10 @@ VODKA (by **skuza**) is a high-performance standalone Windows x64 fork of `larp`
 - A Direct3D 12 GPU and driver with Shader Model 6.6, Resource Binding Tier 3 for direct descriptor indexing, and support for 32-lane waves. Hardware ray tracing requires DXR. The benchmark below used an RTX 3070 and the Series S preset. Other GPUs, drivers, and the Series X preset may behave differently. [Direct3D 12 descriptor indexing requirements](https://microsoft.github.io/DirectX-Specs/d3d/HLSL_SM_6_6_DynamicResources.html#device-capability).
 - Microsoft Direct3D 12 Agility SDK 1.620.2 beside the executable. The downloader also offers DLSS, FidelityFX, Streamline, and SDL3 for the features you use.
 
+## Linux / Proton (experimental)
+
+VODKA can be cross-compiled on Linux and run under Proton with `vkd3d-proton`, the same approach LarpCity uses. There is no native Linux build. See [linux/README.md](linux/README.md) for the toolchain, setup, launch scripts, and current limitations.
+
 ## Quick start
 
 For a per-user Windows installation, download `VODKA-Setup.exe` and `SHA256SUMS.txt` from the same release. Compare the installer hash using `Get-FileHash -Algorithm SHA256 .\VODKA-Setup.exe` before running it. Choose a dedicated VODKA folder.
